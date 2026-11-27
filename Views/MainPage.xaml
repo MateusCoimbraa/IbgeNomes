@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:models="clr-namespace:IbgeNomes.Models"
+             x:Class="IbgeNomes.Views.MainPage"
+             Title="Nomes do Brasil"
+             BackgroundColor="#F4F6FA">
+
+    <Grid RowDefinitions="Auto,Auto,Auto,*" Padding="16" RowSpacing="12">
+
+        <!-- Cabeçalho -->
+        <VerticalStackLayout Grid.Row="0" Spacing="2">
+            <Label Text="Nomes do Brasil" FontSize="26" FontAttributes="Bold" TextColor="#14213D" />
+            <Label Text="IBGE Data Insights · Censo 2022" FontSize="13" TextColor="#5C677D" />
+        </VerticalStackLayout>
+
+        <!-- Seletores (dropdowns) -->
+        <VerticalStackLayout Grid.Row="1" Spacing="8">
+            <Label Text="Estado" FontSize="12" TextColor="#5C677D" />
+            <Border Stroke="#C9D1E0" StrokeThickness="1" BackgroundColor="White" Padding="8,0"
+                    StrokeShape="RoundRectangle 10">
+                <Picker x:Name="PickerEstado" Title="Selecione um estado"
+                        ItemsSource="{Binding Estados}"
+                        SelectedItem="{Binding EstadoSelecionado}"
+                        TextColor="#14213D" />
+            </Border>
+
+            <Label Text="Município (opcional)" FontSize="12" TextColor="#5C677D" />
+            <Border Stroke="#C9D1E0" StrokeThickness="1" BackgroundColor="White" Padding="8,0"
+                    StrokeShape="RoundRectangle 10">
+                <Picker x:Name="PickerMunicipio" Title="Selecione um município"
+                        ItemsSource="{Binding Municipios}"
+                        SelectedItem="{Binding MunicipioSelecionado}"
+                        TextColor="#14213D" />
+            </Border>
+        </VerticalStackLayout>
+
+        <!-- Estado da requisição -->
+        <VerticalStackLayout Grid.Row="2" Spacing="6">
+            <ActivityIndicator IsRunning="{Binding Carregando}" IsVisible="{Binding Carregando}" Color="#3A86FF" />
+            <Label Text="{Binding Mensagem}" IsVisible="{Binding TemMensagem}" TextColor="#B00020" FontSize="13" />
+        </VerticalStackLayout>
+
+        <!-- Resultados -->
+        <Grid Grid.Row="3" RowDefinitions="Auto,Auto,*" RowSpacing="10">
+            <Label Grid.Row="0" Text="{Binding TituloResultado}" FontSize="16" FontAttributes="Bold" TextColor="#14213D" />
+
+            <!-- Resumo: 1º de cada lista -->
+            <Grid Grid.Row="1" ColumnDefinitions="*,*,*" ColumnSpacing="8">
+                <Border Grid.Column="0" BackgroundColor="#FFE5EC" Padding="10" StrokeThickness="0" StrokeShape="RoundRectangle 12">
+                    <VerticalStackLayout>
+                        <Label Text="Mulher" FontSize="11" TextColor="#8A1538" />
+                        <Label Text="{Binding DestaqueMulher}" FontSize="16" FontAttributes="Bold" TextColor="#8A1538" LineBreakMode="TailTruncation" />
+                    </VerticalStackLayout>
+                </Border>
+                <Border Grid.Column="1" BackgroundColor="#E0EDFF" Padding="10" StrokeThickness="0" StrokeShape="RoundRectangle 12">
+                    <VerticalStackLayout>
+                        <Label Text="Homem" FontSize="11" TextColor="#13427A" />
+                        <Label Text="{Binding DestaqueHomem}" FontSize="16" FontAttributes="Bold" TextColor="#13427A" LineBreakMode="TailTruncation" />
+                    </VerticalStackLayout>
+                </Border>
+                <Border Grid.Column="2" BackgroundColor="#E6F4EA" Padding="10" StrokeThickness="0" StrokeShape="RoundRectangle 12">
+                    <VerticalStackLayout>
+                        <Label Text="Sobrenome" FontSize="11" TextColor="#1B5E20" />
+                        <Label Text="{Binding DestaqueSobrenome}" FontSize="16" FontAttributes="Bold" TextColor="#1B5E20" LineBreakMode="TailTruncation" />
+                    </VerticalStackLayout>
+                </Border>
+            </Grid>
+
+            <!-- Abas simples (botões) + lista dinâmica -->
+            <Grid Grid.Row="2" RowDefinitions="Auto,*" RowSpacing="8">
+                <Grid Grid.Row="0" ColumnDefinitions="*,*,*" ColumnSpacing="6">
+                    <Button x:Name="BtnMulheres" Grid.Column="0" Text="Mulheres" Clicked="OnAbaClicked" CommandParameter="M" CornerRadius="10" />
+                    <Button x:Name="BtnHomens" Grid.Column="1" Text="Homens" Clicked="OnAbaClicked" CommandParameter="H" CornerRadius="10" />
+                    <Button x:Name="BtnSobrenomes" Grid.Column="2" Text="Sobrenomes" Clicked="OnAbaClicked" CommandParameter="S" CornerRadius="10" />
+                </Grid>
+
+                <CollectionView x:Name="ListaNomes" Grid.Row="1" SelectionMode="None">
+                    <CollectionView.EmptyView>
+                        <Label Text="Selecione um estado para ver os nomes." HorizontalOptions="Center"
+                               VerticalOptions="Center" TextColor="#5C677D" />
+                    </CollectionView.EmptyView>
+                    <CollectionView.ItemTemplate>
+                        <DataTemplate x:DataType="models:NomeFrequencia">
+                            <Border BackgroundColor="White" Stroke="#E3E8F2" StrokeThickness="1"
+                                    Padding="12,8" Margin="0,0,0,6" StrokeShape="RoundRectangle 10">
+                                <Grid ColumnDefinitions="36,*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="8">
+                                    <Label Grid.Column="0" Grid.RowSpan="2" Text="{Binding Posicao, StringFormat='{0}º'}"
+                                           FontAttributes="Bold" TextColor="#3A86FF" VerticalOptions="Center" />
+                                    <Label Grid.Column="1" Text="{Binding Nome}" FontSize="15" TextColor="#14213D" />
+                                    <Label Grid.Column="2" Text="{Binding FrequenciaFormatada}" FontSize="12" TextColor="#5C677D" />
+                                    <ProgressBar Grid.Column="1" Grid.ColumnSpan="2" Grid.Row="1"
+                                                 Progress="{Binding Proporcao}" ProgressColor="#3A86FF" />
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </CollectionView.ItemTemplate>
+                </CollectionView>
+            </Grid>
+        </Grid>
+    </Grid>
+</ContentPage>
