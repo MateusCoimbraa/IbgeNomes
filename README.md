@@ -7,6 +7,10 @@ Aplicativo **.NET MAUI (Android)** que consome **duas APIs públicas do IBGE em 
 > - Mateus Coimbra de Oliveira
 > - Maria Fernanda Candido Dionisio
 
+## Vídeo de demonstração
+
+- Link: [Assistir no Google Drive](https://drive.google.com/file/d/1cTn-8lM1voQpwClLJnYEvJoQC9-Fkmu8/view?usp=sharing)
+
 ## Como funciona (consulta encadeada)
 
 1. Ao abrir, o app chama a API de **Localidades** e popula o `Picker` de **Estados**.
